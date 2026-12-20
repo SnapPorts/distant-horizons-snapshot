@@ -43,7 +43,11 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.BeaconBeamBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+#if MC_VER < MC_26_4_1
 import net.minecraft.world.level.block.SoundType;
+#else
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+#endif
 import net.minecraft.world.level.block.state.BlockState;
 #endif
 import com.seibel.distanthorizons.core.logging.DhLogger;
@@ -663,15 +667,19 @@ public class BlockStateWrapper implements IBlockStateWrapper
 		boolean isWoodSoundingBlock;
 		#if MC_VER <= MC_1_12_2
 		isWoodSoundingBlock = blockState.getBlock().getSoundType() == SoundType.WOOD;
-		#else 
+		#elif MC_VER < MC_26_4_1
 		isWoodSoundingBlock = blockState.getSoundType() == SoundType.WOOD;
+		#else
+		isWoodSoundingBlock = blockState.getSounds().filter(s -> s.equals(BlockSoundSets.WOOD)).isPresent();
 		#endif
 		
 		boolean isCherryWood;
 		#if MC_VER <= MC_1_19_2
 		isCherryWood = false;
-		#else
+		#elif MC_VER < MC_26_4_1
 		isCherryWood = blockState.getSoundType() == SoundType.CHERRY_WOOD;
+		#else
+		isCherryWood = blockState.getSounds().filter(s -> s.equals(BlockSoundSets.CHERRY_WOOD)).isPresent();
 		#endif
 		
 		if (isWoodSoundingBlock
@@ -694,8 +702,10 @@ public class BlockStateWrapper implements IBlockStateWrapper
 		boolean isMetalSoundingBlock;
 		#if MC_VER <= MC_1_12_2
 		isMetalSoundingBlock = blockState.getBlock().getSoundType() == SoundType.METAL;
-		#else
+		#elif MC_VER < MC_26_4_1
 		isMetalSoundingBlock = blockState.getSoundType() == SoundType.METAL;
+		#else
+		isMetalSoundingBlock = blockState.getSounds().filter(s -> s.equals(BlockSoundSets.METAL)).isPresent();
 		#endif
 		
 		boolean isCopperSounding;
@@ -703,11 +713,15 @@ public class BlockStateWrapper implements IBlockStateWrapper
 		isCopperSounding = false;
 		#elif MC_VER <= MC_1_20_2
 		isCopperSounding = blockState.getSoundType() == SoundType.COPPER;
-		#else
+		#elif MC_VER < MC_26_4_1
 		isCopperSounding
 		    = blockState.getSoundType() == SoundType.COPPER
 				|| blockState.getSoundType() == SoundType.COPPER_BULB
 				|| blockState.getSoundType() == SoundType.COPPER_GRATE;
+		#else
+		isCopperSounding = blockState.getSounds()
+			.filter(s -> s.equals(BlockSoundSets.COPPER) || s.equals(BlockSoundSets.COPPER_BULB) || s.equals(BlockSoundSets.COPPER_GRATE))
+			.isPresent();
 		#endif
 		
 		if (isMetalSoundingBlock
@@ -761,7 +775,7 @@ public class BlockStateWrapper implements IBlockStateWrapper
 		//===========//
 		//region
 		
-		#if MC_VER >= MC_1_17_1
+		#if MC_VER >= MC_1_17_1 && MC_VER < MC_26_4_1
 		if (blockState.getSoundType() == SoundType.DEEPSLATE
 			|| blockState.getSoundType() == SoundType.DEEPSLATE_BRICKS
 			|| blockState.getSoundType() == SoundType.DEEPSLATE_TILES
@@ -770,6 +784,15 @@ public class BlockStateWrapper implements IBlockStateWrapper
 		{
 			return EDhApiBlockMaterial.DEEPSLATE;
 		} 
+		#elif MC_VER >= MC_26_4_1
+		if (blockState.getSounds().filter(s -> s.equals(BlockSoundSets.DEEPSLATE)
+			|| s.equals(BlockSoundSets.DEEPSLATE_BRICKS)
+			|| s.equals(BlockSoundSets.DEEPSLATE_TILES)
+			|| s.equals(BlockSoundSets.POLISHED_DEEPSLATE)).isPresent()
+			|| lowercaseSerialString.contains("deepslate"))
+		{
+			return EDhApiBlockMaterial.DEEPSLATE;
+		}
 		#endif
 		
 		//endregion

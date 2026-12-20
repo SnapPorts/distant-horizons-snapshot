@@ -140,6 +140,10 @@ public class CommandInitializer
 			return;
 		}
 		
+		#if MC_VER >= MC_26_4_1
+		LiteralArgumentBuilder<CommandSourceStack> builder = literal("dh")
+				.requires(net.minecraft.commands.Commands.hasPermission(COMMAND_PERMISSION_CHECK));
+		#else
 		LiteralArgumentBuilder<CommandSourceStack> builder = literal("dh")
 				.requires((source) ->
 				{
@@ -149,6 +153,7 @@ public class CommandInitializer
 					return COMMAND_PERMISSION_CHECK.check(source.permissions());
 					#endif
 				});
+		#endif
 		
 		builder.then(new ConfigCommand().buildCommand());
 		builder.then(new HelpCommand().buildCommand());

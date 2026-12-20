@@ -104,6 +104,8 @@ public class VersionConstants implements IVersionConstants
 		return "26.3";
 		#elif MC_VER == MC_26_4_snapshot_1
 		return "26.4-snapshot-1";
+		#elif MC_VER == MC_26_4_1
+		return "26.4.1";
 		#else
 			ERROR MC version constant missing
 		#endif

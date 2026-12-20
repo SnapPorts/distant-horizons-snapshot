@@ -282,7 +282,7 @@ public class RenderPipelineBuilderWrapper
 			}
 			this.blazePipelineBuilder.withDepthStencilState(new DepthStencilState(compareOp, this.writeDepth));
 			
-			#if MC_VER <= MC_26_1_2
+			#if MC_VER <= MC_26_1_2 || MC_VER >= MC_26_4_1
 			this.blazePipelineBuilder.withColorTargetState(
 				new ColorTargetState(
 					Optional.ofNullable(this.blendFunction), 

@@ -55,9 +55,12 @@ import net.minecraft.client.renderer.RenderPipelines;
 #elif MC_VER <= MC_1_21_11
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-#else
+#elif MC_VER < MC_26_4_1
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+#else
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 #endif
 
 #if MC_VER <= MC_1_12_2
@@ -365,7 +368,7 @@ public class TexturedButtonWidget
 			this.textureWidth, this.textureHeight);
 	}
 	
-	#else
+	#elif MC_VER < MC_26_4_1
 	@Override
 	protected void extractContents(GuiGraphicsExtractor matrices, int mouseX, int mouseY, float delta)
 	{
@@ -385,6 +388,27 @@ public class TexturedButtonWidget
 		
 		matrices.blit(
 			RenderPipelines.GUI_TEXTURED,
+			this.textureResourceLocation,
+			this.getX(), this.getY(),
+			this.u, this.v + (this.hoveredVOffset * i),
+			this.width, this.height,
+			this.textureWidth, this.textureHeight);
+	}
+	#else
+	@Override
+	protected void extractContents(GuiGraphicsExtractor matrices)
+	{
+		if (this.renderBackground)
+		{
+			this.extractDefaultSprite(matrices);
+		}
+		
+		int i = 0;
+		if (!this.active)        { i = 2; }
+		else if (this.isHovered) { i = 1; }
+		
+		matrices.blit(
+			GuiPipeline.TEXTURED,
 			this.textureResourceLocation,
 			this.getX(), this.getY(),
 			this.u, this.v + (this.hoveredVOffset * i),

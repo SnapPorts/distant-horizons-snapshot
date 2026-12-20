@@ -56,12 +56,18 @@ public class DhDebugScreenEntry implements net.minecraft.client.gui.components.d
 			// The screen entry
 			new DhDebugScreenEntry()
 		);
-		#else
+		#elif MC_VER < MC_26_4_1
 		DebugScreenEntries.register(
 			// The id, this will be displayed on the options screen
 			ModInfo.RESOURCE_NAMESPACE,
 			
 			// The screen entry
+			new DhDebugScreenEntry()
+		);
+		#else
+		net.minecraft.core.Registry.register(
+			net.minecraft.client.core.registries.BuiltInClientRegistries.DEBUG_SCREEN_ENTRY,
+			Identifier.fromNamespaceAndPath(ModInfo.RESOURCE_NAMESPACE, "distant_horizons"),
 			new DhDebugScreenEntry()
 		);
 		#endif
@@ -76,7 +82,11 @@ public class DhDebugScreenEntry implements net.minecraft.client.gui.components.d
 		
 		for (String message : messageList)
 		{
+			#if MC_VER < MC_26_4_1
 			displayer.addLine(message);
+			#else
+			displayer.addPriorityLine(message);
+			#endif
 		}
 		
 		//region

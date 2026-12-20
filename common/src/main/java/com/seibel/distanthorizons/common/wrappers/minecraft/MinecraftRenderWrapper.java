@@ -378,13 +378,22 @@ public class MinecraftRenderWrapper implements IMinecraftRenderWrapper
 			MC.deltaTracker,
 			darkenAmount,
 			MC.level);
-		#else
+		#elif MC_VER < MC_26_4_1
 		FogData fogData = mcFogRenderer.setupFog(
 			camera,
 			MC.options.getEffectiveRenderDistance(),
 			MC.deltaTracker,
 			darkenAmount,
 			MC.level);
+		Vector4f colorValues = fogData.color;
+		#else
+		FogData fogData = mcFogRenderer.setupFog(
+			camera,
+			MC.options.getEffectiveRenderDistance(),
+			MC.deltaTracker,
+			darkenAmount,
+			MC.level,
+			false);
 		Vector4f colorValues = fogData.color;
 		#endif
 		
@@ -750,7 +759,11 @@ public class MinecraftRenderWrapper implements IMinecraftRenderWrapper
 		return !cameraNotInFluid || isBlind;
 		
 		#else
+		#if MC_VER < MC_26_4_1
 		boolean cameraNotInFluid = MC.gameRenderer.mainCamera().getFluidInCamera() == FogType.NONE;
+		#else
+		boolean cameraNotInFluid = MC.gameRenderer.mainCamera().getFogType() == FogType.NONE;
+		#endif
 		if(cameraNotInFluid)
 		{
 			String fluidAtCamera = BuiltInRegistries.FLUID.getKey(

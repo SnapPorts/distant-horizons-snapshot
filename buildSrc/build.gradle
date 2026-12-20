@@ -24,6 +24,6 @@ dependencies {
 	// this is probably due to how Unimined handles compiling, so additional checks
 	// may need to be done when updating Unimined.
     implementation 'com.gradleup.shadow:shadow-gradle-plugin:9.6.1'
-    implementation 'xyz.wagyourtail.unimined:xyz.wagyourtail.unimined.gradle.plugin:1.4.43-kappa'
+    implementation 'xyz.wagyourtail.unimined:xyz.wagyourtail.unimined.gradle.plugin:1.4.44-kappa'
     implementation 'xyz.wagyourtail:manifold-gradle:1.0.0-SNAPSHOT'
 }

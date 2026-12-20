@@ -59,7 +59,11 @@ public class CrashCommand extends AbstractCommand
 	public LiteralArgumentBuilder<CommandSourceStack> buildCommand()
 	{
 		return literal("crash")
+				#if MC_VER >= MC_26_4_1
+				.requires(net.minecraft.server.permissions.PermissionProviderCheck.ALWAYS_PASS.cast())
+				#else
 				.requires(this::isPlayerSource)
+				#endif
 				.then(literal("encode")
 						.executes(c -> {
 							assert SharedApi.tryGetDhServerWorld() != null;

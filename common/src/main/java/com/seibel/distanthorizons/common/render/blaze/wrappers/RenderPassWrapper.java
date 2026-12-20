@@ -57,6 +57,9 @@ public class RenderPassWrapper implements AutoCloseable
 	
 	
 	private final RenderPass renderPass;
+	#if MC_VER >= MC_26_4_1
+	private final com.mojang.renderpearl.api.pipeline.RenderPassLayout renderPassLayout;
+	#endif
 	
 	
 	
@@ -77,9 +80,22 @@ public class RenderPassWrapper implements AutoCloseable
 			/*optionalClearColorAsInt*/ OptionalInt.empty(),
 			depthTexture.getTextureView(),
 			/*optionalDepthValueAsDouble*/ OptionalDouble.empty());
-		#else
+		#elif MC_VER < MC_26_4_1
 		this.renderPass = COMMAND_ENCODER.createRenderPass(
 			nameGetterFunc,
+			colorTexture.getTextureView(),
+			/*clearColor*/ Optional.empty(),
+			depthTexture.getTextureView(),
+			/*clearDepth*/ OptionalDouble.empty());
+		#else
+		this.renderPassLayout = com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple(
+			"dh_pass",
+			colorTexture.getTextureView().texture().getFormat(),
+			1,
+			depthTexture.getTextureView().texture().getFormat());
+		this.renderPass = COMMAND_ENCODER.createRenderPass(
+			nameGetterFunc,
+			this.renderPassLayout,
 			colorTexture.getTextureView(),
 			/*clearColor*/ Optional.empty(),
 			depthTexture.getTextureView(),
@@ -137,8 +153,11 @@ public class RenderPassWrapper implements AutoCloseable
 	{
 		#if MC_VER <= MC_26_2_0
 		this.renderPass.setPipeline(pipeline);
-		#else
+		#elif MC_VER < MC_26_4_1
 		CompiledRenderPipeline compiledPipeline = RenderSystem.getCompiledPipeline(pipeline);
+		this.renderPass.setPipeline(compiledPipeline);
+		#else
+		CompiledRenderPipeline compiledPipeline = RenderSystem.getCompiledPipeline(pipeline, this.renderPassLayout.subpass(0));
 		this.renderPass.setPipeline(compiledPipeline);
 		#endif
 	}
