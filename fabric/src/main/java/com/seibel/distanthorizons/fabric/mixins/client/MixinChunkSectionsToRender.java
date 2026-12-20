@@ -151,7 +151,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * cuasing GL state issues.
  */
 @Pseudo
+#if MC_VER >= MC_26_4_1
+@Mixin(net.minecraft.client.renderer.chunk.ChunkSectionsToRender.class)
+#else
 @Mixin(net.caffeinemc.mods.sodium.client.util.SodiumChunkSection.class)
+#endif
 public class MixinChunkSectionsToRender
 {
 	@Unique
@@ -164,8 +168,15 @@ public class MixinChunkSectionsToRender
 	// needs to fire at HEAD with a lower than normal order (less than 1000)
 	// otherwise it will be canceled by Sodium
 	@Inject(at = @At("HEAD"), method = "renderGroup", order = 800)
+	#if MC_VER >= MC_26_4_1
+	private void renderDeferredLayerHead(
+		ChunkSectionLayerGroup group, RenderPass renderPass, GpuSampler sampler, GpuTextureView atlas,
+		net.minecraft.client.renderer.chunk.ChunkSectionsToRender.ImprovedFogTextures improvedFogTextures,
+		boolean renderWireframeTerrain, boolean checkWaterMask, CallbackInfo ci)
+	#else
 	private void renderDeferredLayerHead(
 		ChunkSectionLayerGroup group, RenderPass renderPass, GpuSampler sampler, GpuTextureView atlas, boolean renderWireframeTerrain, CallbackInfo ci)
+	#endif
 	{
 		if (!firstTimeSetupComplete)
 		{
