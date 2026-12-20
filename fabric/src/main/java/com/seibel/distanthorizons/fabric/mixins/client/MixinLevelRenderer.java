@@ -317,9 +317,15 @@ public class MixinLevelRenderer
 	// improved transparency is necessary since the normal transparent pass is in the same renderPass
 	// preventing us from adding our own render pass inbetween
 	@Inject(at = @At("HEAD"), method = "executeOit")
+	#if MC_VER >= MC_26_4_1
+	private void executeOit(
+		final ChunkSectionsToRender chunkSectionsToRender, final FeatureRenderDispatcher.PreparedFrame featureFrame, final boolean isOit,
+		CallbackInfo callback)
+	#else
 	private void executeOit(
 		final ChunkSectionsToRender chunkSectionsToRender, final FeatureRenderDispatcher.PreparedFrame featureFrame,
 		CallbackInfo callback)
+	#endif
 	{ ClientApi.INSTANCE.renderFadeTransparent(); }
 	
 	#endif
